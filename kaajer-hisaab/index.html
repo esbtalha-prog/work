@@ -1,0 +1,38 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>কাজের হিসাব</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Hind Siliguri',sans-serif;background:#070d1f;color:#fff;min-height:100vh}
+.hero{background:radial-gradient(600px 300px at 80% -50px,rgba(255,101,0,.55),transparent),linear-gradient(135deg,#0a1430,#101d45);padding:28px 20px 34px;border-radius:0 0 28px 28px}
+.wrap{max-width:900px;margin:auto;padding:0 16px}.hero .wrap{padding:0}
+h1{margin:0;font-size:22px;opacity:.9}.big{font-size:clamp(44px,9vw,76px);font-weight:800;line-height:1.1}.lbl{opacity:.75}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin:18px 0}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px;backdrop-filter:blur(8px)}
+.card b{font-size:28px;display:block}.orange{color:#ff8a3d}.pink{color:#ff5c8a}
+h2{font-size:18px;margin:24px 0 10px}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.pill{background:rgba(255,138,61,.18);color:#ffb27a;padding:3px 10px;border-radius:99px;font-size:13px}
+a{color:#7cc4ff}.muted{opacity:.65;font-size:14px}.empty{opacity:.55;padding:8px 0}
+#upd{opacity:.55;font-size:13px;margin-top:6px}</style></head><body>
+<div class="hero"><div class="wrap"><h1>কাজের হিসাব</h1><div class="lbl">মোট পাওনা বাকি</div><div class="big" id="due">—</div><div id="upd"></div></div></div>
+<div class="wrap"><div class="grid">
+<div class="card"><span class="lbl">বিকাশ ব্যালেন্স</span><b class="pink" id="bkash">—</b></div>
+<div class="card"><span class="lbl">চলমান কাজ</span><b class="orange" id="running">—</b></div>
+<div class="card"><span class="lbl">মোট কাজের দাম</span><b id="total">—</b></div></div>
+<h2>কাজসমূহ</h2><div id="jobs"></div>
+<h2>সাম্প্রতিক পেমেন্ট</h2><div id="pays"></div>
+<h2>Follow-up</h2><div id="fups"></div>
+<p class="muted" style="margin:28px 0">প্রতি ৩০ সেকেন্ডে auto refresh হয় · E S B Talha</p></div>
+<script>
+const fmt=n=>'৳'+Number(n||0).toLocaleString('en-IN');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(){try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});const d=await r.json();
+const jobs=d.jobs||[],pays=d.payments||[],fups=d.followUps||[];
+const due=jobs.reduce((s,j)=>s+Math.max(0,(j.total||0)-(j.paid||0)),0);
+document.getElementById('due').textContent=fmt(due);
+document.getElementById('bkash').textContent=d.balances&&d.balances.bkash!=null?fmt(d.balances.bkash):'—';
+document.getElementById('running').textContent=jobs.filter(j=>j.status==='চলমান').length+' টা';
+document.getElementById('total').textContent=fmt(jobs.reduce((s,j)=>s+(j.total||0),0));
+document.getElementById('upd').textContent='সর্বশেষ update: '+(d.updatedAt||'');
+document.getElementById('jobs').innerHTML=jobs.length?jobs.map(j=>`<div class="card" style="margin-bottom:10px"><div class="row"><b style="font-size:19px">${esc(j.client)}</b><span class="pill">${esc(j.status||'')}</span></div><div>${esc(j.title)} · ${esc(j.date||'')}</div><div class="row"><span>দাম ${fmt(j.total)} · পাওয়া ${fmt(j.paid)}</span><b class="orange" style="font-size:20px">বাকি ${fmt(Math.max(0,(j.total||0)-(j.paid||0)))}</b></div>${j.note?`<div class="muted">${esc(j.note)}</div>`:''}${j.fileUrl?`<a href="${esc(j.fileUrl)}" target="_blank">File / Drive link</a>`:''}</div>`).join(''):'<div class="empty">কোনো কাজ নাই</div>';
+document.getElementById('pays').innerHTML=pays.length?pays.map(p=>`<div class="card" style="margin-bottom:10px"><div class="row"><span>${esc(p.client)} · ${esc(p.method||'')} · ${esc(p.date||'')}</span><b style="font-size:20px">${fmt(p.amount)}</b></div></div>`).join(''):'<div class="empty">এখনো কোনো পেমেন্ট বসানো হয়নি</div>';
+document.getElementById('fups').innerHTML=fups.length?fups.map(f=>`<div class="card" style="margin-bottom:10px">${esc(f.client||'')} — ${esc(f.note||'')} <span class="muted">${esc(f.date||'')}</span></div>`).join(''):'<div class="empty">কোনো follow-up নাই</div>';
+}catch(e){document.getElementById('upd').textContent='Data load হচ্ছে না, আবার চেষ্টা করছি…'}}
+load();setInterval(load,30000);
+</script></body></html>
