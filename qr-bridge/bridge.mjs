@@ -239,7 +239,7 @@ async function connect() {
     auth: auth.state,
     version,
     logger: pino({ level: 'silent' }),
-    browser: ['Tuff Decor Inbox', 'Chrome', '1.0'],
+    browser: ['Mac OS', 'Chrome', '14.4.1'],
     markOnlineOnConnect: false,
   });
   sock = s;
