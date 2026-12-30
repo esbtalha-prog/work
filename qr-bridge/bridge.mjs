@@ -7,7 +7,7 @@
 // the real WhatsApp account.
 import http from 'node:http';
 import fs from 'node:fs';
-import makeWASocket, { useMultiFileAuthState, DisconnectReason, downloadMediaMessage, fetchLatestBaileysVersion } from '@whiskeysockets/baileys';
+import baileys, { useMultiFileAuthState, DisconnectReason, downloadMediaMessage, fetchLatestBaileysVersion } from '@whiskeysockets/baileys'; const makeWASocket = baileys.default ?? baileys;
 import QRCode from 'qrcode';
 import pino from 'pino';
 
@@ -322,7 +322,7 @@ async function connect() {
     auth: auth.state,
     version,
     logger: pino({ level: 'silent' }),
-    browser: ['Tuff Decor Inbox', 'Chrome', '1.0'],
+    browser: ['Mac OS', 'Chrome', '14.4.1'],
     markOnlineOnConnect: false,
     // Keep the linked session alive: idle drops were forcing reconnect
     // churn (and looked like "disconnect হয়ে যায়").
@@ -336,7 +336,7 @@ async function connect() {
     Promise.resolve(auth.saveCreds()).catch((e) => console.error('saveCreds failed', (e && e.message) || e));
   });
   s.ev.on('connection.update', async (update) => {
-    if (gen !== connectGen) return;
+    console.log('WA update', update.connection || '-', 'qr', !!update.qr, 'code', (update.lastDisconnect && update.lastDisconnect.error && update.lastDisconnect.error.output && update.lastDisconnect.error.output.statusCode) || '-'); if (gen !== connectGen) return;
     if (update.qr) {
       try { qrDataUrl = await QRCode.toDataURL(update.qr, { width: 360, margin: 1 }); } catch { qrDataUrl = null; }
       console.log('QR ready — inbox-এর Connect tab থেকে scan করুন');
