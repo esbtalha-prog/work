@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": { "start": "node bridge.mjs" },
   "dependencies": {
-    "@whiskeysockets/baileys": "^6.7.0",
+    "@whiskeysockets/baileys": "^7.3.1",
     "pino": "^9.0.0",
     "qrcode": "^1.5.4"
   },
