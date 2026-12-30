@@ -7,7 +7,8 @@
 // the real WhatsApp account.
 import http from 'node:http';
 import fs from 'node:fs';
-import makeWASocket, { useMultiFileAuthState, DisconnectReason, downloadMediaMessage, fetchLatestBaileysVersion } from '@whiskeysockets/baileys';
+import baileys, { useMultiFileAuthState, DisconnectReason, downloadMediaMessage, fetchLatestBaileysVersion } from '@whiskeysockets/baileys';
+const makeWASocket = baileys.default ?? baileys;
 import QRCode from 'qrcode';
 import pino from 'pino';
 
