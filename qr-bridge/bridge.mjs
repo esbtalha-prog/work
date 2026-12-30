@@ -245,7 +245,7 @@ async function connect() {
   sock = s;
   s.ev.on('creds.update', auth.saveCreds);
   s.ev.on('connection.update', async (update) => {
-    if (gen !== connectGen) return;
+    console.log('WA update', update.connection || '-', 'qr', !!update.qr, 'code', (update.lastDisconnect && update.lastDisconnect.error && update.lastDisconnect.error.output && update.lastDisconnect.error.output.statusCode) || '-'); if (gen !== connectGen) return;
     if (update.qr) {
       try { qrDataUrl = await QRCode.toDataURL(update.qr, { width: 360, margin: 1 }); } catch { qrDataUrl = null; }
       console.log('QR ready — inbox-এর Connect tab থেকে scan করুন');
