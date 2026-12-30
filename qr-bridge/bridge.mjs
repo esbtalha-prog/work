@@ -280,15 +280,7 @@ async function connect() {
   s.ev.on('messages.reaction', async (events) => {
     for (const item of events || []) {
       try {
-        const jid = phoneJid(item.key);
-        if (!jid) continue;
-        await forwardToInbox({
-          kind: 'reaction',
-          from: jid.split('@')[0],
-          targetId: (item.key && item.key.id) || '',
-          emoji: (item.reaction && item.reaction.text) || '',
-          fromMe: Boolean(item.reaction && item.reaction.key && item.reaction.key.fromMe),
-        });
+        const reactorKey = (item.reaction && item.reaction.key) || {}; const jid = phoneJid(reactorKey) || phoneJid(item.key); await forwardReaction({ kind: 'reaction', from: jid ? jid.split('@')[0] : '', targetId: (item.key && item.key.id) || '', emoji: (item.reaction && item.reaction.text) || '', fromMe: Boolean(reactorKey.fromMe), history: false });
       } catch (e) { console.error('Reaction handle failed', (e && e.message) || e); }
     }
   });
