@@ -26,7 +26,7 @@ let connected = false;
 let phone = null;
 let qrDataUrl = null;
 let reconnectTimer = null;
-const photoCache = new Map(); // jid -> { url, at }
+const photoCache = new Map(); // jid -> { url, at } const recentReactions = new Map(); async function forwardReaction(payload, collect) { const emoji = payload.emoji || ''; const key = [payload.targetId || '', emoji, payload.fromMe ? '1' : '0'].join('|'); const now = Date.now(); if (!emoji) { for (const k of [...recentReactions.keys()]) if (k.startsWith((payload.targetId || '') + '|')) recentReactions.delete(k); } else { const last = recentReactions.get(key) || 0; if (now - last < 4000) return; recentReactions.set(key, now); if (recentReactions.size > 500) recentReactions.clear(); } if (collect) { collect.push(payload); return; } await forwardToInbox(payload); }
 
 async function forwardToInbox(payload) {
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -130,9 +130,9 @@ function timestampMs(msg) {
 async function handleMessage(msg, opts) {
   const options = opts || {};
   const jid = phoneJid(msg.key);
-  if (!jid) return;
+  if (!jid && !unwrap(msg.message || {}).reactionMessage) return;
   const m = unwrap(msg.message || {});
-  if (m.reactionMessage) return; // reactions arrive on their own event
+  if (m.reactionMessage) { const targetKey = m.reactionMessage.key || {}; const rjid = phoneJid(msg.key) || phoneJid(targetKey); await forwardReaction({ kind: 'reaction', from: rjid ? rjid.split('@')[0] : '', targetId: targetKey.id || '', emoji: m.reactionMessage.text || '', fromMe: Boolean(msg.key && msg.key.fromMe), history: Boolean(options.history) }, options.collect); return; }
   if (m.protocolMessage) return;
   const content = await extract(msg, !options.history);
   if (!content) return;
@@ -272,9 +272,9 @@ async function connect() {
     handleHistory(event).catch((e) => console.error('History sync failed', (e && e.message) || e));
   });
   s.ev.on('messages.upsert', async (event) => {
-    if (event.type !== 'notify') return;
+    const isNotify = event.type === 'notify';
     for (const msg of event.messages || []) {
-      try { await handleMessage(msg); } catch (e) { console.error('Message handle failed', (e && e.message) || e); }
+      try { if (isNotify || unwrap(msg.message || {}).reactionMessage) await handleMessage(msg); } catch (e) { console.error('Message handle failed', (e && e.message) || e); }
     }
   });
   s.ev.on('messages.reaction', async (events) => {
